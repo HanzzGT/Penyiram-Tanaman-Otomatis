@@ -86,6 +86,8 @@ void loop() {
     digitalWrite(motorPin, LOW);
     pompaNyala = false;
     Serial.println("[SAFETY] Pompa OFF, max durasi siram tercapai");
+  } else if (mode != "auto" && pompaNyala) {
+    pompaNyala = false;
   }
 
   cekSerial();
@@ -101,8 +103,8 @@ void printStatus() {
     return;
   }
 
-  // hitung persen kekeringan
-  int persen = map(lastKelembaban, 0, 1023, 0, 100);
+  // hitung persen kekeringan (constrain biar persen selalu 0-100)
+  int persen = constrain(map(lastKelembaban, 0, 1023, 0, 100), 0, 100);
   Serial.print(lastKelembaban);
   Serial.print(" | Kering: ");
   Serial.print(persen);
