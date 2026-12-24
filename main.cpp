@@ -27,6 +27,11 @@ int lastKelembaban = 0;
 
 bool monitorAktif = false;
 
+// pompa otomatis berhenti setelah maxSiramMs biar tanah gak banjir kalau sensor nyangkut
+unsigned long pompaMulai = 0;
+bool pompaNyala = false;
+const unsigned long maxSiramMs = 10000;
+
 void setup() {
   pinMode(motorPin, OUTPUT);
   pinMode(ledMerah, OUTPUT);
@@ -76,6 +81,13 @@ void loop() {
     }
   }
 
+  // safety: motor ON di mode auto cuma boleh maxSiramMs, sisanya cooldown
+  if (mode == "auto" && pompaNyala && millis() - pompaMulai >= maxSiramMs) {
+    digitalWrite(motorPin, LOW);
+    pompaNyala = false;
+    Serial.println("[SAFETY] Pompa OFF, max durasi siram tercapai");
+  }
+
   cekSerial();
 }
 
@@ -102,8 +114,10 @@ void printStatus() {
     setStatus(ledMerah, motorPin, LOW, "[MODE] OFF paksa");
   } else { // auto
     if (lastKelembaban > threshold) {
+      if (!pompaNyala) { pompaMulai = millis(); pompaNyala = true; }
       setStatus(ledHijau, motorPin, HIGH, "[AUTO] Kering → Motor ON");
     } else {
+      pompaNyala = false;
       setStatus(ledMerah, motorPin, LOW, "[AUTO] Basah → Motor OFF");
     }
   }
