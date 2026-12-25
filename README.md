@@ -49,6 +49,7 @@ Sensor Baca Kelembaban → Analisis Data → Keputusan Penyiraman → Action Mot
 - 💾 **EEPROM Memory**: Threshold tersimpan permanen
 - 📊 **Moving Average**: Data sensor lebih akurat
 - ⚠️ **Anomaly Detection**: Deteksi error sensor otomatis
+- ⏱️ **Hysteresis + Safety**: Pompa gak kedip di sekitar threshold, auto-off setelah 10 detik
 - 🔄 **Multiple Modes**: Auto, Manual ON, Manual OFF
 
 ---

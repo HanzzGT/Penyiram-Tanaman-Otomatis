@@ -32,6 +32,9 @@ unsigned long pompaMulai = 0;
 bool pompaNyala = false;
 const unsigned long maxSiramMs = 10000;
 
+// hysteresis biar pompa gak kedip-kedip saat sensor goyang di sekitar threshold
+const int hysteresis = 25;
+
 void setup() {
   pinMode(motorPin, OUTPUT);
   pinMode(ledMerah, OUTPUT);
@@ -115,7 +118,11 @@ void printStatus() {
   } else if (mode == "off") {
     setStatus(ledMerah, motorPin, LOW, "[MODE] OFF paksa");
   } else { // auto
-    if (lastKelembaban > threshold) {
+    bool nyala = digitalRead(motorPin) == HIGH;
+    if (lastKelembaban > threshold) nyala = true;
+    else if (lastKelembaban < threshold - hysteresis) nyala = false;
+
+    if (nyala) {
       if (!pompaNyala) { pompaMulai = millis(); pompaNyala = true; }
       setStatus(ledHijau, motorPin, HIGH, "[AUTO] Kering → Motor ON");
     } else {
