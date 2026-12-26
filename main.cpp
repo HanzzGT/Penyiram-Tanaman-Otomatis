@@ -58,6 +58,7 @@ void setup() {
   Serial.println("   monitor on/off      -> nyalain / matiin realtime print");
   Serial.println("   delay sensor <ms>   -> ubah jeda sampling sensor");
   Serial.println("   status              -> cek kondisi sekarang");
+  Serial.println("   reset               -> balikin threshold ke 500");
   Serial.println("   help                -> list command\n");
   Serial.println("=====================================\n");
 
@@ -198,6 +199,11 @@ void cekSerial() {
     else if (input == "status") {
       printStatus();
     }
+    else if (input == "reset") {
+      threshold = 500;
+      EEPROM.write(addrThreshold, threshold / 4);
+      Serial.println("[OK] Threshold dibalikin ke default: 500");
+    }
     else if (input == "help") {
       Serial.println("Command List:");
       Serial.println("   set <angka>         -> set threshold (1-1023)");
@@ -205,6 +211,7 @@ void cekSerial() {
       Serial.println("   monitor on/off      -> nyalain / matiin realtime print");
       Serial.println("   delay sensor <ms>   -> ubah jeda sampling sensor");
       Serial.println("   status              -> cek kondisi sekarang");
+      Serial.println("   reset               -> balikin threshold ke 500");
       Serial.println("   help                -> list command");
     }
   }

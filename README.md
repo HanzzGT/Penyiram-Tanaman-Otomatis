@@ -138,6 +138,7 @@ mode auto  # Kembali ke otomatis
 | `monitor <on/off>` | `monitor on` | Tampilkan data sensor |
 | `delay sensor <ms>` | `delay sensor 2000` | Interval baca sensor |
 | `status` | `status` | Cek kondisi sistem |
+| `reset` | `reset` | Balikin threshold ke default 500 |
 | `help` | `help` | Lihat semua command |
 
 ---
