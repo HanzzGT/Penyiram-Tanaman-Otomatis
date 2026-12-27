@@ -102,7 +102,9 @@ void printStatus() {
   resetLED();
   Serial.print("[DATA] Sensor: ");
 
+  // sensor -1 menandakan anomali; pastikan pompa gak nyala gara-gara nilai stale
   if (lastKelembaban < 0) {
+    pompaNyala = false;
     setStatus(ledKuning, motorPin, LOW, "[!] Sensor ngaco (anomali)");
     return;
   }
@@ -151,6 +153,7 @@ void cekSerial() {
   if (Serial.available() > 0) {
     String input = Serial.readStringUntil('\n');
     input.trim();
+    if (input.length() == 0) return;
 
     if (input.startsWith("set")) {
       int newThreshold = input.substring(4).toInt();
@@ -233,16 +236,16 @@ void animasiStartup() {
 
 // === Moving Average + Deteksi Anomali ===
 int bacaSensor() {
-  buffer[indexSample] = analogRead(sensorPin);
+  int raw = analogRead(sensorPin);
+  buffer[indexSample] = raw;
   indexSample = (indexSample + 1) % sampleCount;
 
   long total = 0;
   for (int i = 0; i < sampleCount; i++) total += buffer[i];
   int avg = total / sampleCount;
 
-  // deteksi anomali
-  int last = buffer[(indexSample - 1 + sampleCount) % sampleCount];
-  if (abs(last - avg) > 300) {
+  // deteksi anomali: bandingin raw terbaru ke rata-rata
+  if (abs(raw - avg) > 300) {
     return -1;
   }
 
