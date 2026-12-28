@@ -31,6 +31,9 @@ bool monitorAktif = false;
 unsigned long pompaMulai = 0;
 bool pompaNyala = false;
 const unsigned long maxSiramMs = 10000;
+// jeda setelah safety off sebelum pompa boleh nyala lagi
+const unsigned long cooldownMs = 30000;
+unsigned long cooldownSampai = 0;
 
 // hysteresis biar pompa gak kedip-kedip saat sensor goyang di sekitar threshold
 const int hysteresis = 25;
@@ -89,7 +92,8 @@ void loop() {
   if (mode == "auto" && pompaNyala && millis() - pompaMulai >= maxSiramMs) {
     digitalWrite(motorPin, LOW);
     pompaNyala = false;
-    Serial.println("[SAFETY] Pompa OFF, max durasi siram tercapai");
+    cooldownSampai = millis() + cooldownMs;
+    Serial.println("[SAFETY] Pompa OFF, max durasi siram tercapai, cooldown 30 detik");
   } else if (mode != "auto" && pompaNyala) {
     pompaNyala = false;
   }
@@ -122,7 +126,8 @@ void printStatus() {
     setStatus(ledMerah, motorPin, LOW, "[MODE] OFF paksa");
   } else { // auto
     bool nyala = digitalRead(motorPin) == HIGH;
-    if (lastKelembaban > threshold) nyala = true;
+    if (millis() < cooldownSampai) nyala = false;
+    else if (lastKelembaban > threshold) nyala = true;
     else if (lastKelembaban < threshold - hysteresis) nyala = false;
 
     if (nyala) {
