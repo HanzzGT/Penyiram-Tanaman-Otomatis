@@ -109,6 +109,7 @@ void printStatus() {
   // sensor -1 menandakan anomali; pastikan pompa gak nyala gara-gara nilai stale
   if (lastKelembaban < 0) {
     pompaNyala = false;
+    digitalWrite(motorPin, LOW); // jangan biarin pompa nyala di mode on pas sensor error
     setStatus(ledKuning, motorPin, LOW, "[!] Sensor ngaco (anomali)");
     return;
   }
