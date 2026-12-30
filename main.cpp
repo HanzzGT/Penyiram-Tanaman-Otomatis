@@ -35,6 +35,10 @@ const unsigned long maxSiramMs = 10000;
 const unsigned long cooldownMs = 30000;
 unsigned long cooldownSampai = 0;
 
+// statistik penyiraman otomatis
+unsigned long totalSiraman = 0;
+unsigned long totalSiramMs = 0;
+
 // hysteresis biar pompa gak kedip-kedip saat sensor goyang di sekitar threshold
 const int hysteresis = 25;
 
@@ -61,6 +65,7 @@ void setup() {
   Serial.println("   monitor on/off      -> nyalain / matiin realtime print");
   Serial.println("   delay sensor <ms>   -> ubah jeda sampling sensor");
   Serial.println("   status              -> cek kondisi sekarang");
+  Serial.println("   stats               -> total siraman & durasi pompa");
   Serial.println("   reset               -> balikin threshold ke 500");
   Serial.println("   help                -> list command\n");
   Serial.println("=====================================\n");
@@ -93,6 +98,8 @@ void loop() {
     digitalWrite(motorPin, LOW);
     pompaNyala = false;
     cooldownSampai = millis() + cooldownMs;
+    totalSiraman++;
+    totalSiramMs += millis() - pompaMulai;
     Serial.println("[SAFETY] Pompa OFF, max durasi siram tercapai, cooldown 30 detik");
   } else if (mode != "auto" && pompaNyala) {
     pompaNyala = false;
@@ -208,6 +215,13 @@ void cekSerial() {
     else if (input == "status") {
       printStatus();
     }
+    else if (input == "stats") {
+      Serial.print("[STATS] Total siraman: ");
+      Serial.print(totalSiraman);
+      Serial.print(" kali | Total pompa nyala: ");
+      Serial.print(totalSiramMs / 1000);
+      Serial.println(" detik");
+    }
     else if (input == "reset") {
       threshold = 500;
       EEPROM.write(addrThreshold, threshold / 4);
@@ -220,6 +234,7 @@ void cekSerial() {
       Serial.println("   monitor on/off      -> nyalain / matiin realtime print");
       Serial.println("   delay sensor <ms>   -> ubah jeda sampling sensor");
       Serial.println("   status              -> cek kondisi sekarang");
+      Serial.println("   stats               -> total siraman & durasi pompa");
       Serial.println("   reset               -> balikin threshold ke 500");
       Serial.println("   help                -> list command");
     }
