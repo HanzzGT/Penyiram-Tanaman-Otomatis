@@ -14,6 +14,7 @@ const int ledHijau  = 4;
 int threshold = 500;  
 String mode = "auto";
 const int addrThreshold = 0;  
+const int addrDelay = 1; // byte 1-2 simpan delaySensor/50 (50-10200 ms)
 
 // Buffer untuk moving average
 const int sampleCount = 5;
@@ -73,6 +74,10 @@ void setup() {
   // Load threshold dari EEPROM
   threshold = EEPROM.read(addrThreshold) * 4; 
   if (threshold <= 0 || threshold > 1023) threshold = 500;
+
+  // Load delay sensor dari EEPROM
+  int savedDelay = (EEPROM.read(addrDelay) | (EEPROM.read(addrDelay + 1) << 8)) * 50;
+  if (savedDelay >= 50) delaySensor = savedDelay;
 
   Serial.print(">> Threshold awal: "); Serial.println(threshold);
   Serial.print(">> Mode awal: "); Serial.println(mode);
@@ -206,6 +211,8 @@ void cekSerial() {
       int newDelay = input.substring(12).toInt();
       if (newDelay >= 50) {
         delaySensor = newDelay;
+        EEPROM.write(addrDelay, (newDelay / 50) & 0xFF);
+        EEPROM.write(addrDelay + 1, (newDelay / 50) >> 8);
         Serial.print("[OK] Delay sensor diubah ke: ");
         Serial.print(delaySensor); Serial.println(" ms");
       } else {

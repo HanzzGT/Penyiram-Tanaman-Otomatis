@@ -46,7 +46,7 @@ Sensor Baca Kelembaban → Analisis Data → Keputusan Penyiraman → Action Mot
 - 🌊 **Auto Watering**: Menyiram otomatis sesuai kelembaban
 - 💡 **LED Indicator**: 3 warna status (Merah/Kuning/Hijau)
 - 📱 **Serial Monitor Control**: Kontrol penuh via Serial
-- 💾 **EEPROM Memory**: Threshold tersimpan permanen
+- 💾 **EEPROM Memory**: Threshold & delay sensor tersimpan permanen
 - 📊 **Moving Average**: Data sensor lebih akurat
 - ⚠️ **Anomaly Detection**: Deteksi error sensor otomatis
 - ⏱️ **Hysteresis + Safety**: Pompa gak kedip di sekitar threshold, auto-off setelah 10 detik
