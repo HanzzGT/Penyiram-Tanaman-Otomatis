@@ -67,6 +67,7 @@ void setup() {
   Serial.println("   delay sensor <ms>   -> ubah jeda sampling sensor");
   Serial.println("   status              -> cek kondisi sekarang");
   Serial.println("   stats               -> total siraman & durasi pompa");
+  Serial.println("   batas               -> liat setelan safety aktif");
   Serial.println("   reset               -> balikin threshold ke 500");
   Serial.println("   help                -> list command\n");
   Serial.println("=====================================\n");
@@ -109,6 +110,8 @@ void loop() {
   } else if (mode != "auto" && pompaNyala) {
     pompaNyala = false;
   }
+  // cooldown cuma relevan selama mode auto
+  if (mode != "auto" && cooldownSampai != 0) cooldownSampai = 0;
 
   cekSerial();
 }
@@ -229,6 +232,12 @@ void cekSerial() {
       Serial.print(totalSiramMs / 1000);
       Serial.println(" detik");
     }
+    else if (input == "batas") {
+      Serial.print("[INFO] Sampel: "); Serial.print(sampleCount);
+      Serial.print(" | Hysteresis: "); Serial.print(hysteresis);
+      Serial.print(" | Cooldown: "); Serial.print(cooldownMs / 1000);
+      Serial.println(" detik");
+    }
     else if (input == "reset") {
       threshold = 500;
       EEPROM.write(addrThreshold, threshold / 4);
@@ -242,6 +251,7 @@ void cekSerial() {
       Serial.println("   delay sensor <ms>   -> ubah jeda sampling sensor");
       Serial.println("   status              -> cek kondisi sekarang");
       Serial.println("   stats               -> total siraman & durasi pompa");
+      Serial.println("   batas               -> liat setelan safety aktif");
       Serial.println("   reset               -> balikin threshold ke 500");
       Serial.println("   help                -> list command");
     }

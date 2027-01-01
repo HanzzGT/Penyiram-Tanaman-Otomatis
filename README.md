@@ -139,6 +139,7 @@ mode auto  # Kembali ke otomatis
 | `delay sensor <ms>` | `delay sensor 2000` | Interval baca sensor |
 | `status` | `status` | Cek kondisi sistem |
 | `stats` | `stats` | Total siraman & durasi pompa |
+| `batas` | `batas` | Liat setelan safety aktif (sampel, hysteresis, cooldown) |
 | `reset` | `reset` | Balikin threshold ke default 500 |
 | `help` | `help` | Lihat semua command |
 
